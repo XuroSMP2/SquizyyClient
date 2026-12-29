@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>SquizyyClient</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/sora/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/sora/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/pixelify-sans/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="mark">Squizyy<b>Client</b></span>
+  <div class="controls">
+    <button data-window="min" aria-label="Minimieren"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button data-window="max" aria-label="Maximieren"><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z"/></svg></button>
+    <button data-window="close" aria-label="Schließen" class="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
+</header>
+<nav aria-label="Bereiche">
+  <button data-page="start" class="active"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Start</button>
+  <button data-page="mods"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mods</button>
+  <button data-page="design"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9z"/></svg>Design</button>
+  <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>Einstellungen</button>
+  <div class="who"><canvas id="face" width="8" height="8"></canvas><span id="who">Spieler</span></div>
+</nav>
+<main>
+  <section id="start" class="active">
+    <div class="hero">
+      <canvas id="sky"></canvas>
+      <div class="launch">
+        <h1>Bereit für NexoSMP</h1>
+        <p>Minecraft 1.21.11 mit Fabric</p>
+        <button id="play">Spielen</button>
+        <p id="hint" role="status"></p>
+      </div>
+    </div>
+    <h2>Deine Mods</h2>
+    <div class="grid" data-mods="4"></div>
+  </section>
+  <section id="mods">
+    <h1>Mods</h1>
+    <input id="search" type="search" placeholder="Mod suchen" aria-label="Mod suchen">
+    <div class="grid" data-mods="all"></div>
+  </section>
+  <section id="design">
+    <h1>Design</h1>
+    <p class="soft">Wähle die Farbe für den ganzen Client.</p>
+    <div class="themes" id="themes"></div>
+  </section>
+  <section id="settings">
+    <h1>Einstellungen</h1>
+    <label class="row"><span>Spielername<small>Wird unten links angezeigt</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
+    <label class="row"><span>Arbeitsspeicher<small><output id="ramText"></output></small></span><input id="ram" type="range" min="2" max="16" step="1"></label>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

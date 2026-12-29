@@ -1,0 +1,55 @@
+:root{--night:#0e0a1c;--surface:#181230;--raised:#211a40;--line:#2e2654;--text:#f2eeff;--soft:#9b94bd;--accent:#b07cff;--accent2:#ff6fd8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;display:grid;grid-template:44px 1fr / 190px 1fr;background:var(--night);color:var(--text);font:14px/1.5 Sora,system-ui,sans-serif;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-left:18px;border-bottom:1px solid var(--line);-webkit-app-region:drag}
+.mark{font-size:15px;font-weight:600}
+.mark b{color:var(--accent)}
+.controls{display:flex;height:100%;-webkit-app-region:no-drag}
+.controls button{width:46px;color:var(--soft)}
+.controls button:hover{background:var(--raised);color:var(--text)}
+.controls .close:hover{background:#c9304f}
+.controls svg{width:12px;height:12px}
+nav{display:flex;flex-direction:column;gap:4px;padding:14px 10px;border-right:1px solid var(--line)}
+nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--soft);text-align:left}
+nav button:hover{background:var(--surface);color:var(--text)}
+nav button.active{background:var(--raised);color:var(--text);box-shadow:inset 3px 0 var(--accent)}
+nav svg{width:18px;height:18px}
+.who{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.who canvas{width:28px;height:28px;image-rendering:pixelated;border-radius:6px}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{overflow:auto;padding:22px 26px}
+section{display:none}
+section.active{display:block}
+h1{font-size:24px;font-weight:600;margin-bottom:6px}
+h2{font-size:15px;font-weight:600;margin:22px 0 10px}
+.soft{color:var(--soft)}
+.hero{position:relative;height:300px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.launch{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:24px 28px}
+.launch h1{font-size:30px;margin:0}
+.launch p{color:var(--soft)}
+#play{margin-top:14px;padding:11px 54px;font:700 24px 'Pixelify Sans',monospace;color:#160b2c;background:var(--accent);border-radius:10px;box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 45%,#000)}
+#play:hover{filter:brightness(1.1)}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 45%,#000)}
+#hint{min-height:21px;margin-top:8px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mod,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer}
+.mod:hover,.row:hover{background:var(--raised)}
+.row{margin-top:10px;max-width:560px}
+small{display:block;color:var(--soft);font-size:12px}
+input[type=checkbox]{appearance:none;flex:none;width:36px;height:20px;border-radius:20px;background:#443c66;position:relative;cursor:pointer}
+input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{left:18px}
+input[type=search],#name{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;user-select:text}
+#search{width:280px;margin:6px 0 14px}
+#ram{width:220px;accent-color:var(--accent)}
+.themes{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.themes button{width:150px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;text-align:left}
+.themes button[aria-pressed=true]{border-color:var(--accent)}
+.themes i{display:block;height:64px;border-radius:8px;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
