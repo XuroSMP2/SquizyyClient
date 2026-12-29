@@ -1,7 +1,8 @@
 # SquizyyClient
 
-Eigenständige Windows-App. Stand jetzt: **nur die Oberfläche**. Minecraft wird noch nicht gestartet, die Mod-Schalter installieren noch nichts.
+Zwei Teile im gleichen Design:
 
-Download: unter „Releases“ die `SquizyyClient.exe` laden.
+- **Launcher** (`SquizyyClient.exe`, Windows): Stand jetzt nur die Oberfläche. Minecraft wird noch nicht gestartet, die Mod-Schalter installieren noch nichts.
+- **Startbildschirm-Mod** (`SquizyyClient-Mod.jar`): ersetzt das Minecraft-Hauptmenü. Braucht Fabric 1.21.11 und Fabric API, die Datei kommt in den `mods`-Ordner.
 
-Selbst starten: `npm install`, dann `npm start`.
+Download: unter „Releases“.

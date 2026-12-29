@@ -14,13 +14,12 @@
     "electron-builder": "26.18.0"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "^5.2.0",
-    "@fontsource/sora": "^5.2.0"
+    "@fontsource/poppins": "^5.2.0"
   },
   "build": {
     "appId": "de.squizyy.client",
     "files": ["src/**", "node_modules/@fontsource/**"],
-    "win": { "target": "portable" },
+    "win": { "target": "portable", "icon": "build/icon.png" },
     "portable": { "artifactName": "SquizyyClient.exe" }
   }
 }

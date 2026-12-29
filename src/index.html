@@ -4,55 +4,68 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
 <title>SquizyyClient</title>
-<link rel="stylesheet" href="../node_modules/@fontsource/sora/400.css">
-<link rel="stylesheet" href="../node_modules/@fontsource/sora/600.css">
-<link rel="stylesheet" href="../node_modules/@fontsource/pixelify-sans/700.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/poppins/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/poppins/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/poppins/700.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="land"></canvas>
+<canvas id="sparks"></canvas>
 <header>
-  <span class="mark">Squizyy<b>Client</b></span>
-  <div class="controls">
-    <button data-window="min" aria-label="Minimieren"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
-    <button data-window="max" aria-label="Maximieren"><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z"/></svg></button>
-    <button data-window="close" aria-label="Schließen" class="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <span class="brand"><img src="logo.png" alt="">Squizyy<b>Client</b></span>
+  <nav aria-label="Bereiche">
+    <button data-page="play" class="active">Play</button>
+    <button data-page="mods">Mods</button>
+    <button data-page="design">Design</button>
+    <button data-page="settings">Settings</button>
+  </nav>
+  <div class="right">
+    <button class="icon" data-link="discord">Discord</button>
+    <button class="icon" data-link="news">News</button>
+    <span class="user"><span class="who"></span><canvas class="face" width="8" height="8"></canvas></span>
+    <button class="win" data-window="min" aria-label="Minimieren"><svg viewBox="0 0 12 12"><path d="M2 9h8"/></svg></button>
+    <button class="win" data-window="max" aria-label="Maximieren"><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z"/></svg></button>
+    <button class="win close" data-window="close" aria-label="Schließen"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
   </div>
 </header>
-<nav aria-label="Bereiche">
-  <button data-page="start" class="active"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Start</button>
-  <button data-page="mods"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mods</button>
-  <button data-page="design"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9z"/></svg>Design</button>
-  <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>Einstellungen</button>
-  <div class="who"><canvas id="face" width="8" height="8"></canvas><span id="who">Spieler</span></div>
-</nav>
 <main>
-  <section id="start" class="active">
-    <div class="hero">
-      <canvas id="sky"></canvas>
-      <div class="launch">
-        <h1>Bereit für NexoSMP</h1>
-        <p>Minecraft 1.21.11 mit Fabric</p>
-        <button id="play">Spielen</button>
-        <p id="hint" role="status"></p>
-      </div>
+  <section id="play" class="active">
+    <div class="stage">
+      <div class="tag"><span class="who"></span><em>You</em></div>
+      <canvas id="figure" width="16" height="32"></canvas>
     </div>
-    <h2>Deine Mods</h2>
-    <div class="grid" data-mods="4"></div>
+    <div class="profile card"><canvas class="face" width="8" height="8"></canvas><div><span class="who"></span><small><i></i>You</small></div></div>
+    <div class="menu">
+      <button id="start" class="card big primary">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>
+        <span>Spielen<small>Minecraft 1.21.11 mit Fabric</small></span><u>→</u>
+      </button>
+      <button class="card big" data-go="mods">
+        <svg viewBox="0 0 24 24"><path d="M9 4h4v3a2 2 0 0 0 4 0h3v5h-2a2 2 0 0 0 0 4h2v4H4V7h5z"/></svg>
+        <span>Mods<small>Wähle deine Funktionen.</small></span><u>→</u>
+      </button>
+      <button class="card big" data-go="design">
+        <svg viewBox="0 0 24 24"><path d="M8 4l4 2 4-2 5 4-2 4-2-1v9H7v-9l-2 1-2-4z"/></svg>
+        <span>Design<small>Passe deinen Look an.</small></span><u>→</u>
+      </button>
+      <div class="status card"><span>RAM: <b id="ramShort"></b></span><span>Mods: <b id="modCount"></b></span></div>
+    </div>
+    <p id="hint" class="card" role="status" hidden></p>
   </section>
-  <section id="mods">
-    <h1>Mods</h1>
-    <input id="search" type="search" placeholder="Mod suchen" aria-label="Mod suchen">
-    <div class="grid" data-mods="all"></div>
+  <section id="mods" class="sheet">
+    <div class="head"><h1>Mods</h1><input id="search" type="search" placeholder="Mod suchen" aria-label="Mod suchen"></div>
+    <div class="grid" id="modList"></div>
   </section>
-  <section id="design">
+  <section id="design" class="sheet">
     <h1>Design</h1>
-    <p class="soft">Wähle die Farbe für den ganzen Client.</p>
+    <p class="soft">Wähle die Akzentfarbe.</p>
     <div class="themes" id="themes"></div>
   </section>
-  <section id="settings">
-    <h1>Einstellungen</h1>
-    <label class="row"><span>Spielername<small>Wird unten links angezeigt</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
-    <label class="row"><span>Arbeitsspeicher<small><output id="ramText"></output></small></span><input id="ram" type="range" min="2" max="16" step="1"></label>
+  <section id="settings" class="sheet">
+    <h1>Settings</h1>
+    <label class="row"><span>Spielername<small>Wird im Client angezeigt</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
+    <label class="row"><span>Arbeitsspeicher<small id="ramText"></small></span><input id="ram" type="range" min="2" max="16" step="1"></label>
   </section>
 </main>
 <script src="app.js"></script>
