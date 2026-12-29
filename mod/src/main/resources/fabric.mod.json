@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "squizyyclient",
+  "version": "${version}",
+  "name": "SquizyyClient",
+  "description": "Startbildschirm im SquizyyClient-Design",
+  "authors": ["xCrazySquizyy"],
+  "icon": "assets/squizyyclient/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["de.squizyy.client.SquizyyClient"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "1.21.11", "fabric-api": "*" }
+}
