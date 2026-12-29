@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
 <title>SquizyyClient</title>
 <link rel="stylesheet" href="../node_modules/@fontsource/poppins/400.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/poppins/600.css">
@@ -11,6 +11,7 @@
 </head>
 <body>
 <canvas id="land"></canvas>
+<div id="shade"></div>
 <canvas id="sparks"></canvas>
 <header>
   <span class="brand"><img src="logo.png" alt="">Squizyy<b>Client</b></span>
@@ -31,11 +32,10 @@
 </header>
 <main>
   <section id="play" class="active">
-    <div class="stage">
-      <div class="tag"><span class="who"></span><em>You</em></div>
-      <canvas id="figure" width="16" height="32"></canvas>
-    </div>
-    <div class="profile card"><canvas class="face" width="8" height="8"></canvas><div><span class="who"></span><small><i></i>You</small></div></div>
+    <canvas id="hero"></canvas>
+    <div id="grab" title="Ziehen zum Drehen"></div>
+    <div class="tag"><span class="who"></span><em>You</em></div>
+    <div class="profile card"><canvas class="face" width="8" height="8"></canvas><div><span class="who"></span><small><i></i><em id="skinState">You</em></small></div></div>
     <div class="menu">
       <button id="start" class="card big primary">
         <svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>
@@ -64,10 +64,10 @@
   </section>
   <section id="settings" class="sheet">
     <h1>Settings</h1>
-    <label class="row"><span>Spielername<small>Wird im Client angezeigt</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
+    <label class="row"><span>Minecraft-Name<small>Damit siehst du deinen Skin</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
     <label class="row"><span>Arbeitsspeicher<small id="ramText"></small></span><input id="ram" type="range" min="2" max="16" step="1"></label>
   </section>
 </main>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 // Oberfläche des SquizyyClient. Einstellungen bleiben auf diesem PC gespeichert.
+import { createScene, defaultSkin } from './scene.js';
 const $ = id => document.getElementById(id);
 const load = () => { try { return JSON.parse(localStorage.getItem('squizyy')) ?? {}; } catch { return {}; } };
 const state = { theme: 'Galaxy', ram: 4, name: '', off: {}, ...load() };
@@ -36,50 +37,6 @@ function theme(name) {
   save();
 }
 
-// Eigene Blocklandschaft als Hintergrund, unscharf gezeichnet wie ein Blick ins Spiel.
-function land() {
-  const canvas = $('land'), w = canvas.width = innerWidth, h = canvas.height = innerHeight;
-  const g = canvas.getContext('2d');
-  let seed = 41;
-  const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
-  const sky = g.createLinearGradient(0, 0, 0, h * .55);
-  sky.addColorStop(0, '#5f74b8'); sky.addColorStop(1, '#b9b4e0');
-  g.fillStyle = sky; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(255,255,255,.55)';
-  for (let i = 0; i < 7; i++) {
-    const x = random() * w, y = 60 + random() * h * .16, size = 40 + random() * 70;
-    g.fillRect(x, y, size, 26); g.fillRect(x + 18, y - 14, size * .55, 14);
-  }
-  const hills = (base, height, block, color) => {
-    for (let x = 0; x < w; x += block) {
-      const top = Math.round((base + Math.sin(x / 190 + base) * height + random() * height * .4) / block) * block;
-      g.fillStyle = color; g.fillRect(x, top, block, h - top);
-    }
-  };
-  hills(h * .46, 26, 20, '#4d6a63'); hills(h * .52, 18, 16, '#476b3c');
-  const ground = h * .58;
-  for (let y = ground; y < h; y += 14) for (let x = 0; x < w; x += 14) {
-    const shade = (y - ground) / (h - ground), v = random() * 16;
-    g.fillStyle = `rgb(${58 + v - shade * 22},${108 + v - shade * 40},${44 + v * .6 - shade * 18})`;
-    g.fillRect(x, y, 14, 14);
-  }
-  const tree = (x, y, block, trunk) => {
-    const cube = (cx, cy, color) => { g.fillStyle = color; g.fillRect(x + cx * block, y - cy * block, block + 1, block + 1); };
-    for (let i = 1; i <= 5; i++) cube(0, i, trunk);
-    for (let cy = 4; cy <= 9; cy++) {
-      const half = cy > 7 ? 1 : 3 - (cy === 4 ? 1 : 0);
-      for (let cx = -half; cx <= half; cx++) cube(cx, cy, ['#2f5a25', '#376a2a', '#274c20'][Math.floor(random() * 3)]);
-    }
-  };
-  tree(w * .1, h * .56, 13, '#d9d6c6'); tree(w * .34, h * .57, 17, '#d9d6c6'); tree(w * .72, h * .61, 26, '#5b4128');
-  tree(w * .93, h * .55, 12, '#d9d6c6'); tree(w * .52, h * .53, 9, '#5b4128');
-  for (let i = 0; i < 90; i++) {
-    const y = ground + 20 + random() * (h - ground), x = random() * w, size = 4 + (y - ground) / 26;
-    g.fillStyle = random() > .5 ? '#5b9a3f' : '#4a8434';
-    for (let k = 0; k < 3; k++) g.fillRect(x + k * size * 1.3, y - random() * size * 2, size, size * 2);
-  }
-}
-
 // Lila Funken, die langsam aufsteigen.
 const sparks = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), speed: .2 + Math.random() * .5, size: 1 + Math.random() * 2 }));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,27 +54,38 @@ function float() {
   if (!still) requestAnimationFrame(float);
 }
 
-// Spielfigur aus Blöcken von hinten, mit Umhang in der Akzentfarbe.
-function figure() {
-  const g = $('figure').getContext('2d'), [accent] = THEMES[state.theme];
-  const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
-  g.clearRect(0, 0, 16, 32);
-  box(4, 0, 8, 8, '#15131b'); box(5, 6, 6, 2, '#c99a7c');
-  box(0, 8, 4, 12, '#1b1924'); box(12, 8, 4, 12, '#1b1924'); box(0, 18, 4, 2, '#c99a7c'); box(12, 18, 4, 2, '#c99a7c');
-  box(4, 8, 8, 12, '#211e2c');
-  box(4, 20, 4, 10, '#2b2838'); box(8, 20, 4, 10, '#262333'); box(4, 30, 4, 2, '#cfcbdc'); box(8, 30, 4, 2, '#cfcbdc');
-  box(4, 9, 8, 14, accent); box(4, 9, 1, 14, 'rgba(0,0,0,.35)'); box(11, 9, 1, 14, 'rgba(0,0,0,.35)'); box(5, 14, 6, 1, 'rgba(255,255,255,.35)'); box(5, 21, 6, 2, 'rgba(0,0,0,.25)');
+// Ohne WebGL bleibt der Client bedienbar, nur ohne 3D-Welt.
+let scene = null;
+try { scene = createScene($('land'), $('hero'), document.querySelector('.tag')); } catch (e) { console.warn('Keine 3D-Grafik:', e.message); }
+
+function faces(skin) {
+  for (const face of document.querySelectorAll('.face')) {
+    face.width = face.height = 8;
+    const g = face.getContext('2d');
+    g.drawImage(skin, 8, 8, 8, 8, 0, 0, 8, 8);
+    g.drawImage(skin, 40, 8, 8, 8, 0, 0, 8, 8);
+  }
+}
+function show(image, slim) { faces(scene ? scene.setSkin(image, slim) : image); }
+
+// Holt den Skin zum eingetragenen Namen, sonst die Standardfigur.
+let request = 0;
+async function skin() {
+  const name = state.name.trim(), mine = ++request;
+  show(defaultSkin(THEMES[state.theme][0]));
+  $('skinState').textContent = name ? 'Lade Skin...' : 'Name unter Settings eintragen';
+  if (!name) return;
+  const found = await window.shell?.skin(name).catch(() => null);
+  if (mine !== request) return;
+  if (!found) { $('skinState').textContent = 'Skin nicht gefunden'; return; }
+  const image = new Image();
+  image.onload = () => { if (mine === request) { show(image, found.slim); $('skinState').textContent = 'You'; } };
+  image.src = found.data;
 }
 
 function profile() {
   const name = state.name.trim() || 'Spieler';
-  for (const el of document.querySelectorAll('.who')) if (el.tagName === 'SPAN') el.textContent = name;
-  for (const face of document.querySelectorAll('.face')) {
-    const g = face.getContext('2d');
-    g.fillStyle = '#c99a7c'; g.fillRect(0, 0, 8, 8);
-    g.fillStyle = '#15131b'; g.fillRect(0, 0, 8, 3); g.fillRect(0, 3, 1, 3); g.fillRect(7, 3, 1, 3); g.fillRect(2, 2, 3, 2);
-    g.fillStyle = THEMES[state.theme][0]; g.fillRect(2, 5, 1, 1); g.fillRect(5, 5, 1, 1);
-  }
+  for (const el of document.querySelectorAll('span.who')) el.textContent = name;
 }
 
 function go(page) {
@@ -134,12 +102,13 @@ $('themes').replaceChildren(...Object.entries(THEMES).map(([name, [a, b]]) => {
   const preview = document.createElement('i');
   preview.style.background = `linear-gradient(135deg,${a},${b})`;
   button.append(preview, name);
-  button.onclick = () => { theme(name); profile(); figure(); if (still) float(); };
+  button.onclick = () => { theme(name); skin(); if (still) float(); };
   return button;
 }));
 $('search').oninput = mods;
 $('name').value = state.name;
-$('name').oninput = () => { state.name = $('name').value; save(); profile(); };
+let typing;
+$('name').oninput = () => { state.name = $('name').value; save(); profile(); clearTimeout(typing); typing = setTimeout(skin, 700); };
 $('ram').value = state.ram;
 const ram = () => { state.ram = Number($('ram').value); $('ramText').textContent = $('ramShort').textContent = `${state.ram} GB`; save(); };
 $('ram').oninput = ram;
@@ -150,5 +119,4 @@ $('start').onclick = () => {
   clearTimeout(hiding);
   hiding = setTimeout(() => { $('hint').hidden = true; }, 4000);
 };
-addEventListener('resize', land);
-ram(); theme(state.theme); profile(); figure(); mods(); count(); land(); float();
+ram(); theme(state.theme); profile(); skin(); mods(); count(); float();

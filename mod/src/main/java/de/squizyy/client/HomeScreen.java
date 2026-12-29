@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 
 /** Startbildschirm: Leiste oben, Spieler in der Mitte, Menükarten rechts. */
 final class HomeScreen extends Screen {
-    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("squizyyclient", "textures/logo.png");
+    private static final Identifier LOGO = Draw.id("textures/logo.png");
     private static final String DISCORD = "https://discord.gg/EewHrmQJQ9", NEWS = "https://github.com/XuroSMP2/SquizyyClient/releases";
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
@@ -68,86 +68,88 @@ final class HomeScreen extends Screen {
     private void topBar(GuiGraphics g, int mx, int my) {
         g.fill(0, 0, width, 24, 0xF0101014);
         g.fill(0, 24, width, 25, Draw.LINE);
-        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, 5, 4, 0f, 0f, 16, 16, 16, 16);
-        g.drawString(font, "§lSquizyy", 24, 8, Draw.WHITE);
-        int brandEnd = 24 + font.width("§lSquizyy");
-        g.drawString(font, "§lClient", brandEnd, 8, Draw.ACCENT);
-        brandEnd += font.width("§lClient");
+        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, 4, 3, 0f, 0f, 18, 18, 128, 128, 128, 128);
+        Draw.text(g, font, "Squizyy", 24, 7, Draw.WHITE, true);
+        int brandEnd = 24 + Draw.width(font, "Squizyy", true);
+        Draw.text(g, font, "Client", brandEnd, 7, Draw.ACCENT, true);
+        brandEnd += Draw.width(font, "Client", true);
 
         String[] tabs = {"Play", "Wardrobe", "Discord", "News"};
         Runnable[] actions = {() -> minecraft.setScreen(new SelectWorldScreen(this)), this::wardrobe, () -> link(DISCORD), () -> link(NEWS)};
         int total = 0;
-        for (String tab : tabs) total += font.width(tab) + 12;
+        for (String tab : tabs) total += Draw.width(font, tab, false) + 12;
         int x = Math.max(brandEnd + 10, (width - total) / 2);
         for (int i = 0; i < tabs.length; i++) {
-            int w = font.width(tabs[i]);
+            int w = Draw.width(font, tabs[i], false);
             boolean hover = add(x - 5, 3, w + 10, 18, actions[i]).contains(mx, my);
-            g.drawString(font, tabs[i], x, 8, i == 0 || hover ? Draw.WHITE : Draw.SOFT);
-            if (i == 0) g.fill(x, 21, x + w, 23, Draw.ACCENT);
+            Draw.text(g, font, tabs[i], x, 7, i == 0 || hover ? Draw.WHITE : Draw.SOFT, false);
+            if (i == 0) Draw.round(g, x, 21, w, 2, 1, Draw.ACCENT);
             x += w + 12;
         }
 
         boolean hoverQuit = add(width - 20, 3, 17, 18, minecraft::stop).contains(mx, my);
-        Draw.icon(g, width - 16, 7, Draw.POWER, hoverQuit ? 0xFFFF6B81 : Draw.SOFT);
+        Draw.icon(g, "power", width - 17, 6, 11, hoverQuit ? 0xFFFF6B81 : Draw.SOFT);
         String name = minecraft.getUser().getName();
-        int nameX = width - 24 - font.width(name);
-        if (nameX > x) g.drawString(font, name, nameX, 8, Draw.WHITE);
+        int nameX = width - 24 - Draw.width(font, name, false);
+        if (nameX > x) Draw.text(g, font, name, nameX, 7, Draw.WHITE, false);
     }
 
     private void cards(GuiGraphics g, int mx, int my) {
-        int w = cardWidth(), x = width - w - 8, small = (w - 6) / 3;
-        int bottom = height - 8, fpsY = bottom - 18, rowY = fpsY - 26, top = rowY - 3 * 32 - 2;
-        card(g, x, top, w, Draw.CUBE, "Singleplayer", "Spiele alleine in deiner Welt.", () -> minecraft.setScreen(new SelectWorldScreen(this)), mx, my);
-        card(g, x, top + 32, w, Draw.PEOPLE, "Multiplayer", "Verbinde dich mit Servern.", () -> minecraft.setScreen(new JoinMultiplayerScreen(this)), mx, my);
-        card(g, x, top + 64, w, Draw.SHIRT, "Cosmetics", "Passe deinen Look an.", this::wardrobe, mx, my);
-        small(g, x, rowY, small, Draw.GEAR, "Settings", () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)), mx, my);
-        small(g, x + small + 3, rowY, w - 2 * small - 6, Draw.PUZZLE, "Mods", () -> minecraft.setScreen(ModsScreen.open(this)), mx, my);
-        small(g, x + w - small, rowY, small, Draw.POWER, "Beenden", minecraft::stop, mx, my);
+        int w = cardWidth(), x = width - w - 8, small = (w - 8) / 3;
+        int fpsY = height - 8 - 18, rowY = fpsY - 28, top = rowY - 3 * 34 - 2;
+        card(g, x, top, w, "cube", "Singleplayer", "Spiele alleine in deiner Welt.", () -> minecraft.setScreen(new SelectWorldScreen(this)), mx, my);
+        card(g, x, top + 34, w, "people", "Multiplayer", "Verbinde dich mit Servern.", () -> minecraft.setScreen(new JoinMultiplayerScreen(this)), mx, my);
+        card(g, x, top + 68, w, "shirt", "Cosmetics", "Passe deinen Look an.", this::wardrobe, mx, my);
+        small(g, x, rowY, small, "gear", "Settings", () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)), mx, my);
+        small(g, x + small + 4, rowY, w - 2 * small - 8, "puzzle", "Mods", () -> minecraft.setScreen(ModsScreen.open(this)), mx, my);
+        small(g, x + w - small, rowY, small, "power", "Beenden", minecraft::stop, mx, my);
         Draw.panel(g, x, fpsY, w, 18, false);
-        g.drawString(font, "FPS: §a" + minecraft.getFps(), x + 8, fpsY + 5, Draw.WHITE);
+        Draw.text(g, font, "FPS:", x + 8, fpsY + 4, Draw.WHITE, false);
+        Draw.text(g, font, String.valueOf(minecraft.getFps()), x + 11 + Draw.width(font, "FPS:", false), fpsY + 4, 0xFF4ADE80, true);
         String version = "Minecraft 1.21.11";
-        if (font.width(version) < w - 64) g.drawString(font, version, x + w - 8 - font.width(version), fpsY + 5, Draw.SOFT);
+        if (Draw.width(font, version, false) < w - 64) Draw.text(g, font, version, x + w - 8 - Draw.width(font, version, false), fpsY + 4, Draw.SOFT, false);
     }
 
-    private void card(GuiGraphics g, int x, int y, int w, String[] icon, String title, String text, Runnable action, int mx, int my) {
-        boolean hover = add(x, y, w, 30, action).contains(mx, my);
-        Draw.panel(g, x, y, w, 30, hover);
-        Draw.icon(g, x + 9, y + 10, icon, hover ? Draw.ACCENT : Draw.WHITE);
-        g.drawString(font, "§l" + title, x + 27, y + 6, Draw.WHITE);
-        g.pose().pushMatrix();
-        g.pose().translate(x + 27, y + 18);
-        g.pose().scale(0.7f, 0.7f);
-        g.drawString(font, font.plainSubstrByWidth(text, (int) ((w - 46) / 0.7f)), 0, 0, Draw.SOFT);
-        g.pose().popMatrix();
-        Draw.round(g, x + w - 19, y + 8, 14, 14, hover ? Draw.ACCENT : 0x40FFFFFF);
-        g.drawString(font, "›", x + w - 14, y + 11, Draw.WHITE);
+    private void card(GuiGraphics g, int x, int y, int w, String icon, String title, String text, Runnable action, int mx, int my) {
+        boolean hover = add(x, y, w, 32, action).contains(mx, my);
+        if (hover) x -= 3;
+        Draw.panel(g, x, y, w, 32, hover);
+        Draw.icon(g, icon, x + 8, y + 8, 16, hover ? Draw.ACCENT : Draw.WHITE);
+        Draw.text(g, font, title, x + 30, y + 6, Draw.WHITE, true);
+        String line = text;
+        while (line.length() > 1 && Draw.width(font, line, false) * 0.75f > w - 52) line = line.substring(0, line.length() - 1);
+        Draw.small(g, font, line, x + 30, y + 19, Draw.SOFT);
+        Draw.round(g, x + w - 20, y + 9, 14, 14, 7, hover ? Draw.ACCENT : 0x30FFFFFF);
+        Draw.icon(g, "arrow", x + w - 17, y + 12, 8, Draw.WHITE);
     }
 
-    private void small(GuiGraphics g, int x, int y, int w, String[] icon, String title, Runnable action, int mx, int my) {
-        boolean hover = add(x, y, w, 23, action).contains(mx, my);
-        Draw.panel(g, x, y, w, 23, hover);
-        boolean fits = font.width(title) + 20 <= w;
-        int start = x + (w - (fits ? font.width(title) + 14 : 10)) / 2;
-        Draw.icon(g, start, y + 6, icon, hover ? Draw.ACCENT : Draw.WHITE);
-        if (fits) g.drawString(font, title, start + 14, y + 8, Draw.WHITE);
+    private void small(GuiGraphics g, int x, int y, int w, String icon, String title, Runnable action, int mx, int my) {
+        boolean hover = add(x, y, w, 24, action).contains(mx, my);
+        Draw.panel(g, x, y, w, 24, hover);
+        int textWidth = Draw.width(font, title, false);
+        boolean fits = textWidth + 21 <= w;
+        int start = x + (w - (fits ? textWidth + 15 : 11)) / 2;
+        Draw.icon(g, icon, start, y + 6, 11, hover ? Draw.ACCENT : Draw.WHITE);
+        if (fits) Draw.text(g, font, title, start + 15, y + 7, Draw.WHITE, false);
     }
 
     private void profile(GuiGraphics g) {
         String name = minecraft.getUser().getName();
-        int w = Math.max(90, font.width(name) + 20), y = height - 34;
+        int w = Math.max(90, Draw.width(font, name, true) + 22), y = height - 36;
         if (w + 16 > width - cardWidth()) return;
-        Draw.panel(g, 8, y, w, 26, false);
-        g.drawString(font, name, 18, y + 5, Draw.WHITE);
-        Draw.round(g, 18, y + 17, 5, 5, 0xFF4ADE80);
-        g.drawString(font, "You", 26, y + 15, Draw.SOFT);
+        Draw.panel(g, 8, y, w, 28, false);
+        Draw.text(g, font, name, 18, y + 5, Draw.WHITE, true);
+        Draw.round(g, 18, y + 18, 5, 5, 2, 0xFF4ADE80);
+        Draw.small(g, font, "You", 26, y + 17, Draw.SOFT);
     }
 
     private void nameTag(GuiGraphics g) {
         String name = minecraft.getUser().getName();
-        int w = font.width(name) + 34, x = centre() - w / 2, y = Math.max(30, (height - Math.min(150, height - 110)) / 2 - 8);
-        Draw.panel(g, x, y, w, 17, true);
-        g.drawString(font, name, x + 7, y + 5, Draw.WHITE);
-        g.drawString(font, "You", x + w - 7 - font.width("You"), y + 5, Draw.ACCENT);
+        int nameWidth = Draw.width(font, name, true), w = nameWidth + Draw.width(font, "You", false) + 24;
+        int x = centre() - w / 2, y = Math.max(30, (height - Math.min(150, height - 110)) / 2 - 8);
+        Draw.panel(g, x, y, w, 18, true);
+        Draw.text(g, font, name, x + 8, y + 4, Draw.WHITE, true);
+        Draw.text(g, font, "You", x + 16 + nameWidth, y + 4, Draw.ACCENT, false);
     }
 
     private void wardrobe() { minecraft.setScreen(new SkinCustomizationScreen(this, minecraft.options)); }

@@ -34,7 +34,7 @@ final class ModsScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
-        g.drawCenteredString(font, "§lMods", width / 2, 14, Draw.WHITE);
+        Draw.text(g, font, "Mods", (width - Draw.width(font, "Mods", true)) / 2, 14, Draw.WHITE, true);
         int w = Math.min(280, width - 20), x = (width - w) / 2, rows = Math.max(1, (height - 68) / 16);
         scroll = Math.max(0, Math.min(scroll, mods.size() - rows));
         for (int i = 0; i < rows && scroll + i < mods.size(); i++) {

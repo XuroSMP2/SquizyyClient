@@ -14,12 +14,23 @@
     "electron-builder": "26.18.0"
   },
   "dependencies": {
-    "@fontsource/poppins": "^5.2.0"
+    "@fontsource/poppins": "^5.2.0",
+    "three": "^0.188.0"
   },
   "build": {
     "appId": "de.squizyy.client",
-    "files": ["src/**", "node_modules/@fontsource/**"],
-    "win": { "target": "portable", "icon": "build/icon.png" },
-    "portable": { "artifactName": "SquizyyClient.exe" }
+    "files": [
+      "src/**",
+      "node_modules/@fontsource/**",
+      "node_modules/three/build/three.module.js",
+      "node_modules/three/build/three.core.js"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "SquizyyClient.exe"
+    }
   }
 }
