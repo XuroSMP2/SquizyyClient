@@ -1,0 +1,42 @@
+name: probe
+on:
+  push:
+    branches: [test]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.6.0 }
+      - run: gradle -p mod build
+      - run: |
+          JAR=$(find ~/.gradle -name 'minecraft-merged*.jar' | head -1)
+          API=$(find ~/.gradle mod -name '*.jar' | grep -i 'fabric-rendering-v1\|fabric-key-binding\|fabric-key-mapping' | grep -v source | tr '\n' ':')
+          CP="$JAR:$API"
+          p() { javap -cp "$CP" "$1" | grep -E "$2"; }
+          echo "=== Camera"; p net.minecraft.client.Camera "setup|setRotation|void move|getMaxZoom|yRot|xRot"
+          javap -c -cp "$CP" net.minecraft.client.Camera | awk '/public void setup\(/,/areturn|  return$/' | grep -E "invoke|public void setup"
+          echo "=== Entity"; p net.minecraft.world.entity.Entity "void turn\("
+          echo "=== AbstractClientPlayer"; p net.minecraft.client.player.AbstractClientPlayer "getSkin"
+          echo "=== ClientAsset"; javap -cp "$CP" 'net.minecraft.core.ClientAsset$Texture' 'net.minecraft.core.ClientAsset$ResourceTexture' 'net.minecraft.core.ClientAsset$DownloadedTexture' 'net.minecraft.world.entity.player.PlayerSkin$Patch'
+          echo "=== Hud"; javap -cp "$CP" net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
+          echo "=== Keys"; unzip -l "$JAR" >/dev/null; for j in $(find ~/.gradle mod -name '*.jar' | grep 'key-' | grep -v source); do unzip -l $j | grep -o 'net/fabricmc/fabric/api/client/keybinding.*class\|net/fabricmc/fabric/api/client/keymapping.*class'; javap -cp "$JAR:$j" net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper 2>/dev/null; done
+          p net.minecraft.client.KeyMapping "public net.minecraft.client.KeyMapping\(|setDown|isDown|consumeClick"
+          javap -cp "$CP" 'net.minecraft.client.KeyMapping$Category' | head -20
+          echo "=== Options"; p net.minecraft.client.Options "keyUp;|keySprint|keyAttack|keyUse|keyJump|keyDown;|keyLeft;|keyRight;|cloudStatus\(|particles\(|entityShadows\(|biomeBlendRadius\(|renderDistance\(|simulationDistance\(|graphicsPreset|graphicsMode|CameraType|hideGui|toggleSprint"
+          echo "=== Ping"; javap -cp "$CP" net.minecraft.client.multiplayer.ServerStatusPinger net.minecraft.client.multiplayer.ServerList net.minecraft.client.multiplayer.ServerData | grep -E "public|ping"
+          p net.minecraft.client.multiplayer.PlayerInfo "getLatency"
+          echo "=== Misc"; p net.minecraft.client.Minecraft "getConnection|getWindow|getCameraEntity|getDeltaTracker|public final .* options|gameDirectory|getTextureManager"
+          p com.mojang.blaze3d.platform.Window "handle\(|getWindow\(|getGuiScale|getGuiScaledWidth"
+          javap -cp "$CP" net.minecraft.client.renderer.texture.DynamicTexture | grep public
+          p net.minecraft.client.renderer.texture.TextureManager "register|release"
+          p net.minecraft.client.Screenshot "static"
+          p net.minecraft.world.effect.MobEffectInstance "getDuration|getAmplifier|getEffect"
+          p net.minecraft.client.gui.Gui "getMobEffectSprite|static"
+          p net.minecraft.client.gui.GuiGraphics "renderItem|renderItemDecorations|fillGradient|public org.joml"
+          p net.minecraft.client.gui.screens.Screen "keyPressed|mouseReleased"
+          javap -cp "$CP" net.minecraft.client.gui.components.events.GuiEventListener | grep -E "mouse|key"
+          javap -cp "$CP" net.minecraft.client.input.KeyEvent net.minecraft.client.input.MouseButtonEvent | grep public
