@@ -5,4 +5,5 @@ contextBridge.exposeInMainWorld('shell', { window: action => ipcRenderer.send('w
   login: id => ipcRenderer.invoke('login', id),
   logout: () => ipcRenderer.invoke('logout'),
   onProgress: callback => ipcRenderer.on('progress', (e, text) => callback(text)),
-  update: () => ipcRenderer.invoke('update') });
+  update: () => ipcRenderer.invoke('update'),
+  rank: name => ipcRenderer.invoke('rank', name) });

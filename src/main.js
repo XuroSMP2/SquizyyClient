@@ -111,6 +111,16 @@ ipcMain.handle('play', async (e, settings) => {
   }
 });
 
+// Rang zum Namen, aus derselben Liste wie im Spiel.
+ipcMain.handle('rank', async (e, name) => {
+  try {
+    const response = await net.fetch('https://raw.githubusercontent.com/XuroSMP2/SquizyyClient/main/ranks.json', { signal: AbortSignal.timeout(8000) });
+    const wanted = String(name).toLowerCase();
+    const entry = Object.entries(await response.json()).find(([player]) => player.toLowerCase() === wanted);
+    return entry ? String(entry[1]).toUpperCase() : null;
+  } catch { return null; }
+});
+
 // Neueste veröffentlichte Version, falls sie neuer als diese ist.
 ipcMain.handle('update', async () => {
   try {

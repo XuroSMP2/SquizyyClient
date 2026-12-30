@@ -5,7 +5,9 @@
  "client": [
   "CameraMixin",
   "EntityMixin",
-  "AbstractClientPlayerMixin"
+  "AbstractClientPlayerMixin",
+  "PlayerMixin",
+  "TabListMixin"
  ],
  "injectors": {
   "defaultRequire": 1

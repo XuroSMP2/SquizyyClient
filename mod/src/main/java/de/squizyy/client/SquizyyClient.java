@@ -33,6 +33,7 @@ public final class SquizyyClient implements ClientModInitializer {
             Online.checkUpdate();
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Ranks.refresh();
             if (mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new HomeScreen());
             while (menu.consumeClick()) if (mc.screen == null) mc.setScreen(new ClientScreen(null));
             while (sprint.consumeClick()) Config.toggle("sprint");

@@ -103,6 +103,17 @@ async function skin() {
   image.src = found.data;
 }
 
+const RANKS = { OWNER: '#ff4d4d', ADMIN: '#ff7a45', DEV: '#38e1ff', MOD: '#4ade80', CREATOR: '#ff6fd8', STREAMER: '#9d6bff', VIP: '#facc15', 'SQUIZYY+': '#c084fc', SPIELER: '#a29eb4' };
+let ranked = 0;
+async function rank() {
+  const mine = ++ranked, name = state.name.trim();
+  const found = name ? await window.shell?.rank(name).catch(() => null) : null;
+  if (mine !== ranked) return;
+  const label = Object.hasOwn(RANKS, found) ? found : 'SPIELER';
+  $('rank').textContent = label;
+  $('rank').style.color = RANKS[label];
+}
+
 function profile() {
   const name = state.name.trim() || 'Spieler';
   for (const el of document.querySelectorAll('span.who')) el.textContent = name;
@@ -128,7 +139,7 @@ $('themes').replaceChildren(...Object.entries(THEMES).map(([name, [a, b]]) => {
 $('search').oninput = mods;
 $('name').value = state.name;
 let typing;
-$('name').oninput = () => { state.name = $('name').value; save(); profile(); clearTimeout(typing); typing = setTimeout(skin, 700); };
+$('name').oninput = () => { state.name = $('name').value; save(); profile(); clearTimeout(typing); typing = setTimeout(() => { skin(); rank(); }, 700); };
 $('ram').value = state.ram;
 const ram = () => { state.ram = Number($('ram').value); $('ramText').textContent = $('ramShort').textContent = `${state.ram} GB`; save(); };
 $('ram').oninput = ram;
@@ -170,7 +181,7 @@ async function accountView() {
   $('login').textContent = info.name ? `${info.name} abmelden` : 'Mit Microsoft anmelden';
   $('login').dataset.signedIn = info.name ? '1' : '';
   $('clientRow').hidden = info.builtIn;
-  if (info.name && state.name !== info.name) { state.name = $('name').value = info.name; save(); profile(); skin(); }
+  if (info.name && state.name !== info.name) { state.name = $('name').value = info.name; save(); profile(); skin(); rank(); }
 }
 $('login').onclick = async () => {
   $('login').disabled = true;
@@ -187,4 +198,4 @@ window.shell?.update().then(version => {
   $('update').textContent = `Update ${version} laden`;
   $('update').hidden = false;
 });
-profiles(); ram(); theme(state.theme); profile(); skin(); mods(); count(); float();
+profiles(); ram(); theme(state.theme); profile(); rank(); skin(); mods(); count(); float();
