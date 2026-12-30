@@ -47,8 +47,18 @@ public class ShotTest implements FabricClientGameTest {
         shot(context, "CrosshairScreen", "crosshair");
         shot(context, "MusicScreen", "music");
         context.setScreen(() -> null);
+        // Ohne Grafikkarte muss die Welt klein bleiben, sonst lädt sie nicht rechtzeitig.
+        context.getInput().resizeWindow(960, 540);
+        context.runOnClient(mc -> {
+            mc.options.renderDistance().set(2);
+            mc.options.simulationDistance().set(5);
+            mc.options.framerateLimit().set(10);
+        });
+        context.waitTicks(10);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
+            context.runOnClient(mc -> mc.options.framerateLimit().set(60));
+            context.getInput().resizeWindow(1600, 900);
             world.getServer().runCommand("item replace entity @p armor.head with diamond_helmet");
             world.getServer().runCommand("item replace entity @p armor.chest with netherite_chestplate");
             world.getServer().runCommand("item replace entity @p weapon.mainhand with diamond_sword");
