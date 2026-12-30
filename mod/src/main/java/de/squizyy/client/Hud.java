@@ -112,7 +112,10 @@ final class Hud {
     }
 
     private static void key(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean down) {
-        box(g, x, y, w, h, down ? 0xE0A855F7 : 0xB0101014);
+        // Sofort aufleuchten, sanft ausklingen.
+        String id = "key " + x + " " + y;
+        float glow = Anim.to(id, down ? 1f : 0f, down ? 60f : 12f);
+        box(g, x, y, w, h, Anim.mix(0xB0101014, 0xE0A855F7, glow));
         if (label != null) Draw.text(g, font, label, x + (w - Draw.width(font, label, true)) / 2, y + (h - 10) / 2, Draw.WHITE, true);
     }
 

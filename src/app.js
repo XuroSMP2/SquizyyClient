@@ -57,14 +57,17 @@ function theme(name) {
 // Lila Funken, die langsam aufsteigen.
 const sparks = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), speed: .2 + Math.random() * .5, size: 1 + Math.random() * 2 }));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function float() {
+let lastFloat = 0;
+function float(time = 0) {
+  const frames = Math.min(6, lastFloat ? (time - lastFloat) / 16.7 : 1);
+  lastFloat = time;
   const canvas = $('sparks');
   if (canvas.width !== innerWidth || canvas.height !== innerHeight) { canvas.width = innerWidth; canvas.height = innerHeight; }
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = THEMES[state.theme][0];
   for (const p of sparks) {
-    if (!still) p.y = (p.y - p.speed / canvas.height + 1) % 1;
+    if (!still) p.y = (p.y - p.speed * frames / canvas.height + 1) % 1;
     g.globalAlpha = .25 + p.speed;
     g.fillRect(p.x * canvas.width, p.y * canvas.height, p.size, p.size);
   }

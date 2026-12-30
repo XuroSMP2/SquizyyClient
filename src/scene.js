@@ -203,16 +203,21 @@ export function createScene(land, hero, tag) {
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
   camera.position.set(0, 2.25, 6.4);
   camera.lookAt(0, 1.45, 0);
-  let player = null, look = 0, turn = 0, drag = null;
+  let player = null, look = 0, turn = 0, wanted = 0, drag = null, last = 0;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function draw(time = 0) {
+    // Gleich weich bei 60 und bei 144 Bildern pro Sekunde.
+    const step = Math.min(.1, Math.max(0, (time - last) / 1000));
+    if (time) last = time;
+    const ease = speed => still ? 1 : 1 - Math.exp(-speed * step);
+    turn += (wanted - turn) * ease(12);
     if (player) {
       const t = still ? 0 : time / 1000;
       player.rotation.y = .28 + turn;
       player.userData.arms[0].rotation.z = -.05 - Math.sin(t * 1.6) * .025;
       player.userData.arms[1].rotation.z = .05 + Math.sin(t * 1.6) * .025;
-      player.userData.head.rotation.y += (look - .2 - player.userData.head.rotation.y) * .08;
+      player.userData.head.rotation.y += (look - .2 - player.userData.head.rotation.y) * ease(6);
       player.userData.head.rotation.x = Math.sin(t * .8) * .025;
     }
     front.render(stage, camera);
@@ -249,14 +254,14 @@ export function createScene(land, hero, tag) {
 
   addEventListener('pointermove', e => {
     look = (e.clientX / innerWidth - .4) * .7;
-    if (drag !== null) turn = (e.clientX - drag) / 110;
+    if (drag !== null) wanted = (e.clientX - drag) / 110;
   });
-  hero.parentElement.addEventListener('pointerdown', e => { if (e.target.id === 'grab') drag = e.clientX - turn * 110; });
+  hero.parentElement.addEventListener('pointerdown', e => { if (e.target.id === 'grab') drag = e.clientX - wanted * 110; });
   addEventListener('pointerup', () => { drag = null; });
   addEventListener('resize', resize);
   resize();
   const loop = time => {
-    if (!document.hidden && hero.offsetParent !== null) draw(time);
+    if (!document.hidden && hero.checkVisibility()) draw(time);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

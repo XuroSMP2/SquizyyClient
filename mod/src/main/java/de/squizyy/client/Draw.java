@@ -68,10 +68,14 @@ final class Draw {
         g.fill(x + r, y + h - r, x + w - r, y + h, color);
     }
 
-    /** Glasfläche mit weichem Schatten und dünnem Rand. */
+    /** Glasfläche mit weichem Schatten und dünnem Rand; der Wechsel zu "aktiv" wird überblendet. */
     static void panel(GuiGraphics g, int x, int y, int w, int h, boolean active) {
+        panel(g, x, y, w, h, Anim.to("panel " + x + " " + y + " " + w + " " + h, active ? 1f : 0f, 18f));
+    }
+
+    static void panel(GuiGraphics g, int x, int y, int w, int h, float active) {
         round(g, x - 1, y + 1, w + 2, h + 2, 8, 0x30000000);
-        round(g, x, y, w, h, 7, active ? 0xC0A855F7 : LINE);
-        round(g, x + 1, y + 1, w - 2, h - 2, 6, active ? HOVER : PANEL);
+        round(g, x, y, w, h, 7, Anim.mix(LINE, 0xC0A855F7, active));
+        round(g, x + 1, y + 1, w - 2, h - 2, 6, Anim.mix(PANEL, HOVER, active));
     }
 }

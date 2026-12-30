@@ -86,3 +86,23 @@ input[type=search],#name{padding:8px 14px;background:var(--night);border:1px sol
 #login,.pill{font:inherit;font-size:13px;color:#fff;background:#1c1a26;border:1px solid var(--accent);border-radius:9px;padding:6px 12px;cursor:pointer}
 #login[hidden],#clientRow[hidden]{display:none}
 #clientId{width:320px;max-width:100%}
+/* Weiche Übergänge */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+button,.mod,.row,.big,.big u,.big svg,input[type=search],#name,#clientId,.themes button{transition:color .25s,background-color .25s,border-color .25s,box-shadow .35s,opacity .25s,transform .35s var(--ease)}
+button:active:not(:disabled),.mod:active{transform:scale(.97)}
+.big:active{transform:translateX(-5px) scale(.98)}
+.big:hover u{transform:translateX(3px)}
+.mod:hover,.themes button:hover{transform:translateY(-2px)}
+input[type=checkbox]{transition:background-color .3s}
+input[type=checkbox]::after{transition:left .35s cubic-bezier(.34,1.4,.64,1)}
+nav button::after{content:'';position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent);transform:scaleX(0);transition:transform .35s var(--ease)}
+nav button.active::after{transform:scaleX(1)}
+section.active>*:not(#grab){animation:rein .45s var(--ease) backwards}
+section.active .menu>*{animation:rein .5s var(--ease) backwards}
+section.active .menu{animation:none}
+.menu>:nth-child(2){animation-delay:.05s!important}.menu>:nth-child(3){animation-delay:.1s!important}.menu>:nth-child(4){animation-delay:.15s!important}
+#hint:not([hidden]){animation:ein .3s ease}
+@keyframes rein{from{opacity:0;translate:0 14px}}
+@keyframes ein{from{opacity:0}}
+@media (max-width:1000px){nav button::after{left:9px;right:9px}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}

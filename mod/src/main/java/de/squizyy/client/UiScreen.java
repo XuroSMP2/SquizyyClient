@@ -15,6 +15,7 @@ abstract class UiScreen extends Screen {
     private final List<Hit> hits = new ArrayList<>();
     protected final Screen parent;
     protected int mouseX, mouseY;
+    private long opened, lastFrame;
 
     UiScreen(String title, Screen parent) {
         super(Component.literal(title));
@@ -36,8 +37,17 @@ abstract class UiScreen extends Screen {
         mouseX = mx;
         mouseY = my;
         super.render(g, mx, my, delta);
+        long now = System.nanoTime();
+        if (now - lastFrame > 250_000_000L) opened = now;
+        lastFrame = now;
+        g.pose().pushMatrix();
+        g.pose().translate(0f, (1f - Anim.since(opened, 0.3f)) * slide());
         draw(g);
+        g.pose().popMatrix();
     }
+
+    /** Wie weit der Inhalt beim Öffnen hereingleitet. */
+    protected float slide() { return 10f; }
 
     protected void heading(GuiGraphics g, String text) {
         Draw.text(g, font, text, (width - Draw.width(font, text, true)) / 2, 12, Draw.WHITE, true);

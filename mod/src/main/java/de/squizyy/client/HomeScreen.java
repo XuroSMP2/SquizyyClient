@@ -24,6 +24,8 @@ final class HomeScreen extends Screen {
     }
     private final List<Hit> hits = new ArrayList<>();
 
+    private long opened, lastFrame;
+
     HomeScreen() { super(Component.literal("SquizyyClient")); }
 
     @Override protected void init() {
@@ -62,9 +64,19 @@ final class HomeScreen extends Screen {
         hits.clear();
         super.render(g, mouseX, mouseY, delta);
         Online.ping(minecraft);
+        long now = System.nanoTime();
+        if (now - lastFrame > 250_000_000L) opened = now;
+        lastFrame = now;
+        float in = Anim.since(opened, 0.5f);
         topBar(g, mouseX, mouseY);
+        g.pose().pushMatrix();
+        g.pose().translate(0f, (in - 1f) * 14f);
         logo(g);
+        g.pose().popMatrix();
+        g.pose().pushMatrix();
+        g.pose().translate((1f - in) * (cardWidth() + 12), 0f);
         cards(g, mouseX, mouseY);
+        g.pose().popMatrix();
         profile(g);
         nameTag(g);
         update(g, mouseX, mouseY);
@@ -134,8 +146,10 @@ final class HomeScreen extends Screen {
 
     private void card(GuiGraphics g, int x, int y, int w, String icon, String title, String text, Runnable action, int mx, int my) {
         boolean hover = add(x, y, w, 32, action).contains(mx, my);
-        if (hover) x -= 3;
-        Draw.panel(g, x, y, w, 32, hover);
+        float lift = Anim.to("card " + title, hover ? 1f : 0f, 16f);
+        g.pose().pushMatrix();
+        g.pose().translate(-4f * lift, 0f);
+        Draw.panel(g, x, y, w, 32, lift);
         Draw.icon(g, icon, x + 8, y + 8, 16, hover ? Draw.ACCENT : Draw.WHITE);
         Draw.text(g, font, title, x + 30, y + 6, Draw.WHITE, true);
         String line = text;
@@ -143,6 +157,7 @@ final class HomeScreen extends Screen {
         Draw.small(g, font, line, x + 30, y + 19, Draw.SOFT);
         Draw.round(g, x + w - 20, y + 9, 14, 14, 7, hover ? Draw.ACCENT : 0x30FFFFFF);
         Draw.icon(g, "arrow", x + w - 17, y + 12, 8, Draw.WHITE);
+        g.pose().popMatrix();
     }
 
     private void small(GuiGraphics g, int x, int y, int w, String icon, String title, Runnable action, int mx, int my) {

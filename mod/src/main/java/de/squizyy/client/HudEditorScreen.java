@@ -17,6 +17,9 @@ final class HudEditorScreen extends UiScreen {
         else g.fill(0, 0, width, height, 0x50101014);
     }
 
+    // Hier müssen die Anzeigen genau unter der Maus bleiben.
+    @Override protected float slide() { return 0f; }
+
     @Override protected void draw(GuiGraphics g) {
         Draw.text(g, font, "Zieh die Anzeigen dorthin, wo du sie haben willst.", width / 2 - Draw.width(font, "Zieh die Anzeigen dorthin, wo du sie haben willst.", false) / 2, height / 2 - 30, Draw.WHITE, false);
         for (Hud.Element e : Hud.Element.values()) {
