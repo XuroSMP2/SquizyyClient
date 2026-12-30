@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
-import net.minecraft.client.gui.screens.options.SkinCustomizationScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -28,13 +27,16 @@ final class HomeScreen extends Screen {
     HomeScreen() { super(Component.literal("SquizyyClient")); }
 
     @Override protected void init() {
-        int skinH = Math.min(150, height - 110), skinW = skinH * 2 / 3;
+        int skinH = skinHeight(), skinW = skinH * 2 / 3;
         var skin = minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false);
         var player = new PlayerSkinWidget(skinW, skinH, minecraft.getEntityModels(), skin);
         player.setX(centre() - skinW / 2);
-        player.setY((height - skinH) / 2 + 14);
+        player.setY(skinTop());
         addRenderableWidget(player);
     }
+
+    private int skinHeight() { return Math.max(56, Math.min(130, height - 164)); }
+    private int skinTop() { return Math.max(118, (height - skinHeight()) / 2 + 36); }
 
     /** Mitte des freien Platzes links neben den Karten. */
     private int centre() { return Math.min(width / 2, (width - cardWidth() - 8) / 2 + 20); }
@@ -59,10 +61,28 @@ final class HomeScreen extends Screen {
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         hits.clear();
         super.render(g, mouseX, mouseY, delta);
+        Online.ping(minecraft);
         topBar(g, mouseX, mouseY);
+        logo(g);
         cards(g, mouseX, mouseY);
         profile(g);
         nameTag(g);
+        update(g, mouseX, mouseY);
+    }
+
+    private void logo(GuiGraphics g) {
+        int x = centre();
+        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, x - 22, 29, 0f, 0f, 44, 44, 128, 128, 128, 128);
+        Draw.title(g, font, "SQUIZYY", "CLIENT", x, 76);
+    }
+
+    private void update(GuiGraphics g, int mx, int my) {
+        if (Online.update == null) return;
+        String text = "Update " + Online.update + " verfügbar";
+        int w = Draw.width(font, text, false) + 16;
+        boolean hover = add(8, 30, w, 18, () -> link(NEWS)).contains(mx, my);
+        Draw.panel(g, 8, 30, w, 18, true);
+        Draw.text(g, font, text, 16, 34, hover ? Draw.ACCENT : Draw.WHITE, false);
     }
 
     private void topBar(GuiGraphics g, int mx, int my) {
@@ -101,13 +121,15 @@ final class HomeScreen extends Screen {
         card(g, x, top + 34, w, "people", "Multiplayer", "Verbinde dich mit Servern.", () -> minecraft.setScreen(new JoinMultiplayerScreen(this)), mx, my);
         card(g, x, top + 68, w, "shirt", "Cosmetics", "Passe deinen Look an.", this::wardrobe, mx, my);
         small(g, x, rowY, small, "gear", "Settings", () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)), mx, my);
-        small(g, x + small + 4, rowY, w - 2 * small - 8, "puzzle", "Mods", () -> minecraft.setScreen(ModsScreen.open(this)), mx, my);
+        small(g, x + small + 4, rowY, w - 2 * small - 8, "puzzle", "Mods", () -> minecraft.setScreen(new ClientScreen(this)), mx, my);
         small(g, x + w - small, rowY, small, "power", "Beenden", minecraft::stop, mx, my);
         Draw.panel(g, x, fpsY, w, 18, false);
         Draw.text(g, font, "FPS:", x + 8, fpsY + 4, Draw.WHITE, false);
         Draw.text(g, font, String.valueOf(minecraft.getFps()), x + 11 + Draw.width(font, "FPS:", false), fpsY + 4, 0xFF4ADE80, true);
-        String version = "Minecraft 1.21.11";
-        if (Draw.width(font, version, false) < w - 64) Draw.text(g, font, version, x + w - 8 - Draw.width(font, version, false), fpsY + 4, Draw.SOFT, false);
+        String label = "Ping:", value = Online.ping;
+        int vx = x + w - 8 - Draw.width(font, value, true);
+        Draw.text(g, font, value, vx, fpsY + 4, 0xFF4ADE80, true);
+        Draw.text(g, font, label, vx - 3 - Draw.width(font, label, false), fpsY + 4, Draw.WHITE, false);
     }
 
     private void card(GuiGraphics g, int x, int y, int w, String icon, String title, String text, Runnable action, int mx, int my) {
@@ -135,24 +157,27 @@ final class HomeScreen extends Screen {
 
     private void profile(GuiGraphics g) {
         String name = minecraft.getUser().getName();
-        int w = Math.max(90, Draw.width(font, name, true) + 22), y = height - 36;
+        String track = Music.current() == null ? "Musik" : Music.current();
+        while (track.length() > 1 && Draw.width(font, track, false) * 0.75f > 90) track = track.substring(0, track.length() - 1);
+        int w = Math.max(110, Draw.width(font, name, true) + 22), y = height - 36;
         if (w + 16 > width - cardWidth()) return;
+        add(8, y, w, 28, () -> minecraft.setScreen(new MusicScreen(this)));
         Draw.panel(g, 8, y, w, 28, false);
         Draw.text(g, font, name, 18, y + 5, Draw.WHITE, true);
-        Draw.round(g, 18, y + 18, 5, 5, 2, 0xFF4ADE80);
-        Draw.small(g, font, "You", 26, y + 17, Draw.SOFT);
+        Draw.round(g, 18, y + 18, 5, 5, 2, Music.current() == null ? 0xFF4ADE80 : Draw.ACCENT);
+        Draw.small(g, font, track, 26, y + 17, Draw.SOFT);
     }
 
     private void nameTag(GuiGraphics g) {
         String name = minecraft.getUser().getName();
         int nameWidth = Draw.width(font, name, true), w = nameWidth + Draw.width(font, "You", false) + 24;
-        int x = centre() - w / 2, y = Math.max(30, (height - Math.min(150, height - 110)) / 2 - 8);
+        int x = centre() - w / 2, y = Math.max(96, skinTop() - 21);
         Draw.panel(g, x, y, w, 18, true);
         Draw.text(g, font, name, x + 8, y + 4, Draw.WHITE, true);
         Draw.text(g, font, "You", x + 16 + nameWidth, y + 4, Draw.ACCENT, false);
     }
 
-    private void wardrobe() { minecraft.setScreen(new SkinCustomizationScreen(this, minecraft.options)); }
+    private void wardrobe() { minecraft.setScreen(new CosmeticsScreen(this)); }
 
     // Minecraft fragt vor dem Öffnen nach.
     private void link(String url) { ConfirmLinkScreen.confirmLinkNow(this, url); }

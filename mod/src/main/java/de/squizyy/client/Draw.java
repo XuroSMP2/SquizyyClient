@@ -15,6 +15,8 @@ final class Draw {
     private static final Style MEDIUM = Style.EMPTY.withFont(new FontDescription.Resource(id("medium")));
     private static final Style BOLD = Style.EMPTY.withFont(new FontDescription.Resource(id("bold")));
 
+    private static final Style TITLE = Style.EMPTY.withFont(new FontDescription.Resource(id("title")));
+
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("squizyyclient", path); }
 
     private static Component styled(String text, boolean bold) { return Component.literal(text).withStyle(bold ? BOLD : MEDIUM); }
@@ -23,6 +25,18 @@ final class Draw {
 
     static void text(GuiGraphics g, Font font, String text, int x, int y, int color, boolean bold) {
         g.drawString(font, styled(text, bold), x, y, color, false);
+    }
+
+    /** Große, futuristische Schrift mit lila Schein, um x zentriert. */
+    static void title(GuiGraphics g, Font font, String left, String right, int centre, int y) {
+        Component a = Component.literal(left).withStyle(TITLE), b = Component.literal(right).withStyle(TITLE);
+        int x = centre - (font.width(a) + font.width(b)) / 2;
+        for (int[] o : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+            g.drawString(font, a, x + o[0], y + o[1], 0x40A855F7, false);
+            g.drawString(font, b, x + font.width(a) + o[0], y + o[1], 0x60A855F7, false);
+        }
+        g.drawString(font, a, x, y, WHITE, false);
+        g.drawString(font, b, x + font.width(a), y, ACCENT, false);
     }
 
     /** Verkleinerter Text für Untertitel. */
