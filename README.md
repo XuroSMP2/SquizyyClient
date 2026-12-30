@@ -1,8 +1,18 @@
 # SquizyyClient
 
-Zwei Teile im gleichen Design:
+A free launcher and Fabric client for Minecraft: Java Edition 1.21.11. Not affiliated with Mojang or Microsoft.
 
-- **Launcher** (`SquizyyClient.exe`, Windows): Stand jetzt nur die Oberfläche. Minecraft wird noch nicht gestartet, die Mod-Schalter installieren noch nichts.
-- **Startbildschirm-Mod** (`SquizyyClient-Mod.jar`): ersetzt das Minecraft-Hauptmenü. Braucht Fabric 1.21.11 und Fabric API, die Datei kommt in den `mods`-Ordner.
+## Sign-in and ownership
 
-Download: unter „Releases“.
+- Players sign in with their own Microsoft account on Microsoft's website (device code flow). The launcher never sees the password.
+- The game only starts directly from this launcher if the account owns Minecraft: Java Edition. There is no offline or cracked mode.
+- Only the refresh token is stored, encrypted on the player's computer. No data is sent to the developer.
+- Game files are downloaded from Mojang's official servers, Fabric, Modrinth and GitHub.
+
+## Features
+
+Custom main menu, HUD (FPS, ping, CPS, keystrokes, armor, potions) with editor, crosshair editor, freelook, toggle sprint, cosmetic capes, music player, mod profiles.
+
+---
+
+**Deutsch:** `SquizyyClient-Setup.exe` unter „Releases“ herunterladen und installieren. Die eigene Microsoft-Anmeldung funktioniert erst mit einer von Mojang freigeschalteten Client-ID. Bis dahin richtet „Spielen“ den offiziellen Minecraft Launcher ein.
