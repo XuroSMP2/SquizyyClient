@@ -103,7 +103,7 @@ async function skin() {
   image.src = found.data;
 }
 
-const RANKS = { OWNER: '#ff4d4d', ADMIN: '#ff7a45', DEV: '#38e1ff', MOD: '#4ade80', CREATOR: '#ff6fd8', STREAMER: '#9d6bff', VIP: '#facc15', 'SQUIZYY+': '#c084fc', SPIELER: '#a29eb4' };
+const RANKS = { OWNER: '#ffc533', ADMIN: '#ff4040', DEV: '#4ade80', MOD: '#22b8ff', CREATOR: '#d6d9e2', STREAMER: '#9d6bff', VIP: '#facc15', 'SQUIZYY+': '#c084fc', SPIELER: '#a29eb4' };
 let ranked = 0;
 async function rank() {
   const mine = ++ranked, name = state.name.trim();
@@ -112,6 +112,7 @@ async function rank() {
   const label = Object.hasOwn(RANKS, found) ? found : 'SPIELER';
   $('rank').textContent = label;
   $('rank').style.color = RANKS[label];
+  $('rankIcon').src = `ranks/${label.toLowerCase().replace('+', '_plus')}.png`;
 }
 
 function profile() {

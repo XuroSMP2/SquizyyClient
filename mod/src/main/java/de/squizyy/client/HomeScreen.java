@@ -185,11 +185,12 @@ final class HomeScreen extends Screen {
     private void nameTag(GuiGraphics g) {
         String name = minecraft.getUser().getName();
         Ranks.Rank rank = Ranks.of(name);
-        int nameWidth = Draw.width(font, name, true), w = nameWidth + Draw.width(font, rank.label, true) + 24;
+        int nameWidth = Draw.width(font, name, true), w = nameWidth + Draw.width(font, rank.label, true) + 39;
         int x = centre() - w / 2, y = Math.max(96, skinTop() - 21);
         Draw.panel(g, x, y, w, 18, true);
-        Draw.text(g, font, name, x + 8, y + 4, Draw.WHITE, true);
-        Draw.text(g, font, rank.label, x + 16 + nameWidth, y + 4, 0xFF000000 | rank.color, true);
+        g.blit(RenderPipelines.GUI_TEXTURED, Draw.id(rank.texture()), x + 5, y + 2, 0f, 0f, 14, 14, 64, 64, 64, 64);
+        Draw.text(g, font, name, x + 23, y + 4, Draw.WHITE, true);
+        Draw.text(g, font, rank.label, x + 31 + nameWidth, y + 4, 0xFF000000 | rank.color, true);
     }
 
     private void wardrobe() { minecraft.setScreen(new CosmeticsScreen(this)); }

@@ -9,13 +9,15 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 
 /** Ränge aus ranks.json im GitHub-Repository. Sichtbar für alle, die den SquizyyClient nutzen. */
 public final class Ranks {
+    // Die Reihenfolge entspricht den Symbolen in textures/font/ranks.png.
     enum Rank {
-        OWNER("OWNER", 0xFF4D4D), ADMIN("ADMIN", 0xFF7A45), DEV("DEV", 0x38E1FF), MOD("MOD", 0x4ADE80),
-        CREATOR("CREATOR", 0xFF6FD8), STREAMER("STREAMER", 0x9D6BFF), VIP("VIP", 0xFACC15),
+        OWNER("OWNER", 0xFFC533), ADMIN("ADMIN", 0xFF4040), DEV("DEV", 0x4ADE80), MOD("MOD", 0x22B8FF),
+        CREATOR("CREATOR", 0xD6D9E2), STREAMER("STREAMER", 0x9D6BFF), VIP("VIP", 0xFACC15),
         SQUIZYY_PLUS("SQUIZYY+", 0xC084FC), SPIELER("SPIELER", 0xA29EB4);
 
         final String label;
@@ -24,6 +26,14 @@ public final class Ranks {
         Rank(String label, int color) {
             this.label = label;
             this.color = color;
+        }
+
+        String texture() { return "textures/rank/" + name().toLowerCase(Locale.ROOT) + ".png"; }
+
+        /** Das Symbol als Zeichen einer eigenen Schrift, damit es in Namen passt. */
+        Component symbol() {
+            return Component.literal(String.valueOf((char) (0xE000 + ordinal())))
+                .withStyle(style -> style.withFont(new FontDescription.Resource(Draw.id("ranks"))).withColor(0xFFFFFF).withBold(false));
         }
     }
 
@@ -64,7 +74,7 @@ public final class Ranks {
     public static Component decorate(String player, Component name) {
         Rank rank = ranks.get(player.toLowerCase(Locale.ROOT));
         if (rank == null) return name;
-        MutableComponent badge = Component.literal("[" + rank.label + "] ").withStyle(style -> style.withColor(rank.color).withBold(true));
-        return Component.empty().append(badge).append(name);
+        MutableComponent badge = Component.literal(" " + rank.label + " ").withStyle(style -> style.withColor(rank.color).withBold(true));
+        return Component.empty().append(rank.symbol()).append(badge).append(name);
     }
 }
