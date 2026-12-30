@@ -26,8 +26,7 @@ abstract class UiScreen extends Screen {
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (minecraft.level == null) {
-            renderPanorama(g, delta);
-            renderBlurredBackground(g);
+            Draw.background(g, width, height);
         }
         g.fill(0, 0, width, height, 0xB0101014);
     }

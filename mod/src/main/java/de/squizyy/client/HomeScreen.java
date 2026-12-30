@@ -47,8 +47,7 @@ final class HomeScreen extends Screen {
     @Override public boolean shouldCloseOnEsc() { return false; }
 
     @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        renderPanorama(g, delta);
-        renderBlurredBackground(g);
+        Draw.background(g, width, height);
         g.fillGradient(0, height / 2, width, height, 0x00101014, 0xB0101014);
         // Lila Funken, die langsam nach oben steigen.
         long now = System.currentTimeMillis();

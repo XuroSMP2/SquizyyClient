@@ -68,6 +68,13 @@ final class Draw {
         g.fill(x + r, y + h - r, x + w - r, y + h, color);
     }
 
+    /** Die Landschaft aus dem Launcher, bildschirmfüllend zugeschnitten. */
+    static void background(GuiGraphics g, int width, int height) {
+        float scale = Math.max(width / 1280f, height / 720f);
+        int w = (int) Math.ceil(1280 * scale), h = (int) Math.ceil(720 * scale);
+        g.blit(RenderPipelines.GUI_TEXTURED, id("textures/background.png"), (width - w) / 2, (height - h) / 2, 0f, 0f, w, h, 1280, 720, 1280, 720);
+    }
+
     /** Glasfläche mit weichem Schatten und dünnem Rand; der Wechsel zu "aktiv" wird überblendet. */
     static void panel(GuiGraphics g, int x, int y, int w, int h, boolean active) {
         panel(g, x, y, w, h, Anim.to("panel " + x + " " + y + " " + w + " " + h, active ? 1f : 0f, 18f));
