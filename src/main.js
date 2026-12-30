@@ -1,5 +1,7 @@
 const { app, BrowserWindow, ipcMain, shell, net } = require('electron');
 const path = require('node:path');
+const { install } = require('./install.js');
+const launcher = require('./launcher.js');
 
 function open() {
   const win = new BrowserWindow({
@@ -39,6 +41,43 @@ async function skin(name) {
   return { data: 'data:image/png;base64,' + Buffer.from(await png.arrayBuffer()).toString('base64'), slim: textures.SKIN.metadata?.model === 'slim' };
 }
 ipcMain.handle('skin', (e, name) => skin(String(name)).catch(() => null));
+
+// Spielen: alles einrichten und den offiziellen Launcher öffnen.
+let busy = false;
+ipcMain.handle('play', async (e, settings) => {
+  if (busy) return { ok: false, text: 'Läuft schon.' };
+  busy = true;
+  try {
+    if (await launcher.running()) return { ok: false, text: 'Bitte schließ zuerst den Minecraft Launcher und drück dann nochmal auf Spielen.' };
+    const mods = Object.fromEntries(['squizyymod', 'sodium', 'lithium', 'iris', 'modmenu'].map(key => [key, settings?.mods?.[key] === true]));
+    await install({
+      mcDir: path.join(app.getPath('appData'), process.platform === 'darwin' ? 'minecraft' : '.minecraft'),
+      bundledJar: app.isPackaged ? path.join(process.resourcesPath, 'SquizyyClient-Mod.jar') : path.join(__dirname, '..', 'SquizyyClient-Mod.jar'),
+      iconFile: path.join(__dirname, 'profile-icon.png'),
+      mods,
+      ram: settings?.ram,
+      fetchImpl: (url, options) => net.fetch(url, options),
+      progress: text => e.sender.send('progress', text)
+    });
+    return launcher.open()
+      ? { ok: true, text: 'Fertig. Im Minecraft Launcher ist „SquizyyClient“ ausgewählt: einfach auf Spielen drücken.' }
+      : { ok: true, text: 'Fertig. Öffne den Minecraft Launcher, wähle „SquizyyClient“ und drück auf Spielen.' };
+  } catch (error) {
+    return { ok: false, text: error.message };
+  } finally {
+    busy = false;
+  }
+});
+
+// Neueste veröffentlichte Version, falls sie neuer als diese ist.
+ipcMain.handle('update', async () => {
+  try {
+    const response = await net.fetch('https://api.github.com/repos/XuroSMP2/SquizyyClient/releases/latest', { signal: AbortSignal.timeout(8000) });
+    const latest = (await response.json()).tag_name?.replace(/^v/, '');
+    const number = version => Number(version?.split('.').pop()) || 0;
+    return number(latest) > number(app.getVersion()) ? latest : null;
+  } catch { return null; }
+});
 
 app.whenReady().then(open);
 app.on('window-all-closed', () => app.quit());

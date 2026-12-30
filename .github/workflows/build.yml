@@ -26,6 +26,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version
+      - name: Einrichtung prüfen
+        run: node test/install.js SquizyyClient-Mod.jar
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -36,4 +41,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.1.${{ github.run_number }}" dist/SquizyyClient.exe SquizyyClient-Mod.jar --title "SquizyyClient 0.1.${{ github.run_number }}" --notes "SquizyyClient.exe: Launcher für Windows. SquizyyClient-Mod.jar: Startbildschirm, in den mods-Ordner von Fabric 1.21.11 legen."
+          gh release create "v0.1.${{ github.run_number }}" dist/SquizyyClient.exe SquizyyClient-Mod.jar --title "SquizyyClient 0.1.${{ github.run_number }}" --notes "SquizyyClient.exe herunterladen, starten und auf Spielen drücken. Die Mod-Datei wird dabei automatisch installiert."

@@ -25,8 +25,8 @@ final class HudEditorScreen extends UiScreen {
             g.fill(x - 2, y - 2, x + e.width() + 2, y + e.height() + 2, e == dragged ? 0x60A855F7 : 0x30A855F7);
             Hud.draw(g, minecraft, e, x, y, true);
         }
-        button(g, width / 2 - 62, height / 2 - 10, 60, 18, "Fertig", false, this::onClose);
-        button(g, width / 2 + 2, height / 2 - 10, 60, 18, "Zurücksetzen", false, () -> {
+        button(g, width / 2 - 82, height / 2 - 10, 80, 18, "Fertig", false, this::onClose);
+        button(g, width / 2 + 2, height / 2 - 10, 80, 18, "Zurücksetzen", false, () -> {
             Config.INSTANCE.pos.clear();
             Config.save();
         });

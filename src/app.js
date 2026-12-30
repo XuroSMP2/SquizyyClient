@@ -2,32 +2,49 @@
 import { createScene, defaultSkin } from './scene.js';
 const $ = id => document.getElementById(id);
 const load = () => { try { return JSON.parse(localStorage.getItem('squizyy')) ?? {}; } catch { return {}; } };
-const state = { theme: 'Galaxy', ram: 4, name: '', off: {}, ...load() };
+const state = { theme: 'Galaxy', ram: 4, name: '', profile: 'Standard', ...load() };
+// Mod-Profile: je Profil eine Auswahl an Mods.
+if (!state.profiles) state.profiles = { Standard: ['squizyymod', 'sodium', 'lithium', 'modmenu'], PvP: ['sodium', 'lithium'], Shader: ['squizyymod', 'sodium', 'lithium', 'iris', 'modmenu'] };
+if (!state.profiles[state.profile]) state.profile = Object.keys(state.profiles)[0];
 const save = () => { try { localStorage.setItem('squizyy', JSON.stringify(state)); } catch {} };
 
-const MODS = [['SquizyyMod', 'Preise, Spawner und Alarme'], ['Sodium', 'Mehr FPS'], ['Lithium', 'Flüssigere Spielwelt'], ['LowShield', 'Schild tiefer halten'],
-  ['LowFire', 'Weniger Feuer im Bild'], ['Anti-Break', 'Schützt dein Werkzeug'], ['FPS-Anzeige', 'Bilder pro Sekunde'], ['CPS-Anzeige', 'Klicks pro Sekunde'],
-  ['Koordinaten', 'Deine Position'], ['Black PvP', 'Texturenpaket']];
+const MODS = [['squizyymod', 'SquizyyMod', 'Freunde, Preise, LowShield, LowFire, Anti-Break'], ['sodium', 'Sodium', 'Viel mehr FPS'], ['lithium', 'Lithium', 'Flüssigere Spielwelt'],
+  ['iris', 'Iris', 'Shader (braucht Sodium)'], ['modmenu', 'Mod Menu', 'Alle Mods im Spiel verwalten']];
+const enabled = () => state.profiles[state.profile];
 const THEMES = { Galaxy: ['#a855f7', '#ff6fd8'], Ozean: ['#4f9bff', '#2fe6d0'], Lava: ['#ff6b5e', '#ffb13d'], Smaragd: ['#3fd98b', '#b6f35a'] };
 
-function toggle([name, note]) {
+function toggle([key, name, note]) {
   const label = document.createElement('label');
   label.className = 'mod';
   const text = document.createElement('span');
   text.textContent = name;
   text.append(Object.assign(document.createElement('small'), { textContent: note }));
-  const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !state.off[name] });
-  box.onchange = () => { state.off[name] = !box.checked; save(); count(); };
+  const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: enabled().includes(key) });
+  box.onchange = () => {
+    state.profiles[state.profile] = box.checked ? [...enabled(), key] : enabled().filter(k => k !== key);
+    save();
+    count();
+  };
   label.append(text, box);
   return label;
 }
 
-const count = () => { $('modCount').textContent = `${MODS.filter(([name]) => !state.off[name]).length}/${MODS.length}`; };
+const count = () => { $('modCount').textContent = `${state.profile}, ${enabled().length} Mods`; };
 function mods() {
   const search = $('search').value.toLowerCase();
-  const list = MODS.filter(([name]) => name.toLowerCase().includes(search));
+  const list = MODS.filter(([, name]) => name.toLowerCase().includes(search));
   $('modList').replaceChildren(...list.map(toggle));
   if (!list.length) $('modList').textContent = 'Keine Mod gefunden.';
+}
+
+function profiles() {
+  $('profiles').replaceChildren(...Object.keys(state.profiles).map(name => {
+    const button = Object.assign(document.createElement('button'), { textContent: name, type: 'button' });
+    button.setAttribute('aria-pressed', name === state.profile);
+    button.onclick = () => { state.profile = name; save(); profiles(); mods(); count(); };
+    return button;
+  }));
+  $('removeProfile').disabled = Object.keys(state.profiles).length < 2;
 }
 
 function theme(name) {
@@ -113,10 +130,39 @@ $('ram').value = state.ram;
 const ram = () => { state.ram = Number($('ram').value); $('ramText').textContent = $('ramShort').textContent = `${state.ram} GB`; save(); };
 $('ram').oninput = ram;
 let hiding;
-$('start').onclick = () => {
-  $('hint').textContent = 'Das Starten von Minecraft ist noch nicht eingebaut.';
+function hint(text, stay) {
+  $('hint').textContent = text;
   $('hint').hidden = false;
   clearTimeout(hiding);
-  hiding = setTimeout(() => { $('hint').hidden = true; }, 4000);
+  if (!stay) hiding = setTimeout(() => { $('hint').hidden = true; }, 12000);
+}
+window.shell?.onProgress(text => hint(`${text} ...`, true));
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  hint('Richte alles ein ...', true);
+  const chosen = Object.fromEntries(MODS.map(([key]) => [key, enabled().includes(key)]));
+  const result = await window.shell.play({ ram: state.ram, mods: chosen }).catch(() => ({ text: 'Das hat nicht geklappt. Bitte erneut versuchen.' }));
+  hint(result.text);
+  $('start').disabled = false;
 };
-ram(); theme(state.theme); profile(); skin(); mods(); count(); float();
+$('newProfile').onsubmit = event => {
+  event.preventDefault();
+  const name = $('profileName').value.trim();
+  if (!name || Object.hasOwn(state.profiles, name) || name === '__proto__') return;
+  state.profiles[name] = [...enabled()];
+  state.profile = name;
+  $('profileName').value = '';
+  save(); profiles(); mods(); count();
+};
+$('removeProfile').onclick = () => {
+  if (Object.keys(state.profiles).length < 2) return;
+  delete state.profiles[state.profile];
+  state.profile = Object.keys(state.profiles)[0];
+  save(); profiles(); mods(); count();
+};
+window.shell?.update().then(version => {
+  if (!version) return;
+  $('update').textContent = `Update ${version} laden`;
+  $('update').hidden = false;
+});
+profiles(); ram(); theme(state.theme); profile(); skin(); mods(); count(); float();

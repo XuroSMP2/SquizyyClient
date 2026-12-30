@@ -22,6 +22,7 @@
     <button data-page="settings">Settings</button>
   </nav>
   <div class="right">
+    <button class="icon" id="update" data-link="news" hidden></button>
     <button class="icon" data-link="discord">Discord</button>
     <button class="icon" data-link="news">News</button>
     <span class="user"><span class="who"></span><canvas class="face" width="8" height="8"></canvas></span>
@@ -55,7 +56,13 @@
   </section>
   <section id="mods" class="sheet">
     <div class="head"><h1>Mods</h1><input id="search" type="search" placeholder="Mod suchen" aria-label="Mod suchen"></div>
+    <div class="profiles">
+      <div id="profiles" role="group" aria-label="Mod-Profil"></div>
+      <form id="newProfile"><input id="profileName" maxlength="16" placeholder="Neues Profil" aria-label="Name des neuen Profils"><button>Anlegen</button></form>
+      <button id="removeProfile" type="button">Profil löschen</button>
+    </div>
     <div class="grid" id="modList"></div>
+    <p class="soft" style="margin-top:12px">HUD, Freelook, Capes und Musik stellst du im Spiel ein: rechte Umschalttaste.</p>
   </section>
   <section id="design" class="sheet">
     <h1>Design</h1>

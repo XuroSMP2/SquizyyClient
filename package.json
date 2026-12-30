@@ -31,6 +31,12 @@
     },
     "portable": {
       "artifactName": "SquizyyClient.exe"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "SquizyyClient-Mod.jar",
+        "to": "SquizyyClient-Mod.jar"
+      }
+    ]
   }
 }
