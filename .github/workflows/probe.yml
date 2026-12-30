@@ -13,7 +13,10 @@ jobs:
         with: { gradle-version: 9.6.0 }
       - run: gradle -p mod build
       - run: |
-          JAR=$(find ~/.gradle -name 'minecraft-merged*.jar' | head -1)
+          set +e
+          find ~/.gradle mod/.gradle -name 'minecraft*.jar' | head -30
+          for f in $(find mod/.gradle ~/.gradle -name 'minecraft*.jar' | grep -v sources); do if unzip -l "$f" | grep -q 'net/minecraft/client/Camera.class'; then JAR="$f"; break; fi; done
+          echo "JAR=$JAR"
           API=$(find ~/.gradle mod -name '*.jar' | grep -i 'fabric-rendering-v1\|fabric-key-binding\|fabric-key-mapping' | grep -v source | tr '\n' ':')
           CP="$JAR:$API"
           p() { javap -cp "$CP" "$1" | grep -E "$2"; }
@@ -40,3 +43,4 @@ jobs:
           p net.minecraft.client.gui.screens.Screen "keyPressed|mouseReleased"
           javap -cp "$CP" net.minecraft.client.gui.components.events.GuiEventListener | grep -E "mouse|key"
           javap -cp "$CP" net.minecraft.client.input.KeyEvent net.minecraft.client.input.MouseButtonEvent | grep public
+          true
