@@ -141,7 +141,7 @@ $('start').onclick = async () => {
   $('start').disabled = true;
   hint('Richte alles ein ...', true);
   const chosen = Object.fromEntries(MODS.map(([key]) => [key, enabled().includes(key)]));
-  const result = await window.shell.play({ ram: state.ram, mods: chosen }).catch(() => ({ text: 'Das hat nicht geklappt. Bitte erneut versuchen.' }));
+  const result = await window.shell.play({ ram: state.ram, mods: chosen, clientId: state.clientId }).catch(() => ({ text: 'Das hat nicht geklappt. Bitte erneut versuchen.' }));
   hint(result.text);
   $('start').disabled = false;
 };
@@ -160,6 +160,25 @@ $('removeProfile').onclick = () => {
   state.profile = Object.keys(state.profiles)[0];
   save(); profiles(); mods(); count();
 };
+async function accountView() {
+  const info = await window.shell?.account(state.clientId);
+  if (!info) return;
+  $('login').hidden = !info.clientId;
+  $('login').textContent = info.name ? `${info.name} abmelden` : 'Mit Microsoft anmelden';
+  $('login').dataset.signedIn = info.name ? '1' : '';
+  $('clientRow').hidden = info.builtIn;
+  if (info.name && state.name !== info.name) { state.name = $('name').value = info.name; save(); profile(); skin(); }
+}
+$('login').onclick = async () => {
+  $('login').disabled = true;
+  if ($('login').dataset.signedIn) await window.shell.logout();
+  else { go('play'); hint('Verbinde mit Microsoft ...', true); hint((await window.shell.login(state.clientId)).text); }
+  $('login').disabled = false;
+  accountView();
+};
+$('clientId').value = state.clientId ?? '';
+$('clientId').onchange = () => { state.clientId = $('clientId').value.trim(); save(); accountView(); };
+accountView();
 window.shell?.update().then(version => {
   if (!version) return;
   $('update').textContent = `Update ${version} laden`;

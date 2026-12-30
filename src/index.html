@@ -23,6 +23,7 @@
   </nav>
   <div class="right">
     <button class="icon" id="update" data-link="news" hidden></button>
+    <button class="icon" id="login" hidden></button>
     <button class="icon" data-link="discord">Discord</button>
     <button class="icon" data-link="news">News</button>
     <span class="user"><span class="who"></span><canvas class="face" width="8" height="8"></canvas></span>
@@ -73,6 +74,10 @@
     <h1>Settings</h1>
     <label class="row"><span>Minecraft-Name<small>Damit siehst du deinen Skin</small></span><input id="name" maxlength="16" placeholder="Spieler"></label>
     <label class="row"><span>Arbeitsspeicher<small id="ramText"></small></span><input id="ram" type="range" min="2" max="16" step="1"></label>
+    <div id="clientRow">
+      <label class="row"><span>Azure Client-ID<small>Für die eigene Microsoft-Anmeldung</small></span><input id="clientId" maxlength="36" placeholder="noch keine"></label>
+      <p><button type="button" class="pill" data-link="azure">App registrieren</button> <button type="button" class="pill" data-link="review">Freischaltung beantragen</button></p>
+    </div>
   </section>
 </main>
 <script type="module" src="app.js"></script>

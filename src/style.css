@@ -83,3 +83,6 @@ input[type=search],#name{padding:8px 14px;background:var(--night);border:1px sol
 .profiles input{font:inherit;font-size:13px;color:#fff;background:#101014;border:1px solid #ffffff2e;border-radius:9px;padding:6px 10px;width:130px;margin-right:6px}
 #update[hidden]{display:none}
 #start:disabled{opacity:.6;cursor:progress}
+#login,.pill{font:inherit;font-size:13px;color:#fff;background:#1c1a26;border:1px solid var(--accent);border-radius:9px;padding:6px 12px;cursor:pointer}
+#login[hidden],#clientRow[hidden]{display:none}
+#clientId{width:320px;max-width:100%}

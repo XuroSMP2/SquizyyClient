@@ -1,7 +1,11 @@
-const { app, BrowserWindow, ipcMain, shell, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, net, clipboard } = require('electron');
 const path = require('node:path');
 const { install } = require('./install.js');
 const launcher = require('./launcher.js');
+const account = require('./account.js');
+const game = require('./game.js');
+const fs = require('node:fs');
+const config = require('./config.json');
 
 function open() {
   const win = new BrowserWindow({
@@ -23,7 +27,7 @@ ipcMain.on('window', (e, action) => {
 });
 
 // Nur diese festen Adressen öffnet die App im Browser.
-const LINKS = { discord: 'https://discord.gg/EewHrmQJQ9', news: 'https://github.com/XuroSMP2/SquizyyClient/releases' };
+const LINKS = { review: 'https://aka.ms/mce-reviewappid', azure: 'https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade', discord: 'https://discord.gg/EewHrmQJQ9', news: 'https://github.com/XuroSMP2/SquizyyClient/releases' };
 ipcMain.on('link', (e, key) => { if (Object.hasOwn(LINKS, key)) shell.openExternal(LINKS[key]); });
 
 // Skin zum Namen, direkt von Mojang.
@@ -42,23 +46,61 @@ async function skin(name) {
 }
 ipcMain.handle('skin', (e, name) => skin(String(name)).catch(() => null));
 
-// Spielen: alles einrichten und den offiziellen Launcher öffnen.
+// Die Client-ID steckt in config.json; zum Ausprobieren kann man sie auch in den Settings eintragen.
+const clientId = own => config.clientId || String(own ?? '').trim();
+const web = (url, options) => net.fetch(url, options);
+
+ipcMain.handle('account', async (e, own) => ({ clientId: Boolean(clientId(own)), builtIn: Boolean(config.clientId), name: clientId(own) ? await account.name(clientId(own)) : null }));
+ipcMain.handle('logout', () => account.logout());
+ipcMain.handle('login', async (e, own) => {
+  try {
+    const session = await account.login({
+      clientId: clientId(own), fetchImpl: web,
+      showCode: ({ code, url }) => {
+        e.sender.send('progress', `Gib auf ${url.replace(/^https:\/\/(www\.)?/, '')} den Code ${code} ein (schon kopiert)`);
+        clipboard.writeText(code);
+        if (/^https:\/\/([\w-]+\.)?microsoft\.com\//.test(url)) shell.openExternal(url);
+      }
+    });
+    return { ok: true, text: `Angemeldet als ${session.name}.` };
+  } catch (error) {
+    return { ok: false, text: error.message };
+  }
+});
+
+// Spielen: mit Anmeldung startet der Client das Spiel selbst, sonst richtet er den offiziellen Launcher ein.
 let busy = false;
 ipcMain.handle('play', async (e, settings) => {
   if (busy) return { ok: false, text: 'Läuft schon.' };
   busy = true;
   try {
-    if (await launcher.running()) return { ok: false, text: 'Bitte schließ zuerst den Minecraft Launcher und drück dann nochmal auf Spielen.' };
+    const id = clientId(settings?.clientId);
     const mods = Object.fromEntries(['squizyymod', 'sodium', 'lithium', 'iris', 'modmenu'].map(key => [key, settings?.mods?.[key] === true]));
-    await install({
-      mcDir: path.join(app.getPath('appData'), process.platform === 'darwin' ? 'minecraft' : '.minecraft'),
+    const official = path.join(app.getPath('appData'), process.platform === 'darwin' ? 'minecraft' : '.minecraft');
+    const common = {
       bundledJar: app.isPackaged ? path.join(process.resourcesPath, 'SquizyyClient-Mod.jar') : path.join(__dirname, '..', 'SquizyyClient-Mod.jar'),
-      iconFile: path.join(__dirname, 'profile-icon.png'),
-      mods,
-      ram: settings?.ram,
-      fetchImpl: (url, options) => net.fetch(url, options),
-      progress: text => e.sender.send('progress', text)
-    });
+      mods, fetchImpl: web, progress: text => e.sender.send('progress', text)
+    };
+
+    if (id) {
+      const session = await account.session({ clientId: id, fetchImpl: web });
+      if (!session) return { ok: false, text: 'Melde dich zuerst mit Microsoft an.' };
+      const root = path.join(app.getPath('appData'), '.squizyyclient');
+      // Wer schon über den offiziellen Launcher gespielt hat, behält seinen Spielordner.
+      const old = path.join(official, 'squizyyclient');
+      const gameDir = fs.existsSync(old) ? old : path.join(root, 'game');
+      const prepared = await game.prepare({ ...common, root, gameDir });
+      for (const name of ['options.txt', 'servers.dat']) {
+        const from = path.join(official, name), to = path.join(gameDir, name);
+        if (fs.existsSync(from) && !fs.existsSync(to)) fs.copyFileSync(from, to);
+      }
+      e.sender.send('progress', 'Starte Minecraft');
+      await game.launch(prepared, session, settings?.ram);
+      return { ok: true, text: `Minecraft läuft. Viel Spaß, ${session.name}!` };
+    }
+
+    if (await launcher.running()) return { ok: false, text: 'Bitte schließ zuerst den Minecraft Launcher und drück dann nochmal auf Spielen.' };
+    await install({ ...common, mcDir: official, iconFile: path.join(__dirname, 'profile-icon.png'), ram: settings?.ram });
     return launcher.open()
       ? { ok: true, text: 'Fertig. Im Minecraft Launcher ist „SquizyyClient“ ausgewählt: einfach auf Spielen drücken.' }
       : { ok: true, text: 'Fertig. Öffne den Minecraft Launcher, wähle „SquizyyClient“ und drück auf Spielen.' };

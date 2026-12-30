@@ -7,7 +7,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable --publish never"
+    "build": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -26,17 +26,22 @@
       "node_modules/three/build/three.core.js"
     ],
     "win": {
-      "target": "portable",
+      "target": "nsis",
       "icon": "build/icon.png"
-    },
-    "portable": {
-      "artifactName": "SquizyyClient.exe"
     },
     "extraResources": [
       {
         "from": "SquizyyClient-Mod.jar",
         "to": "SquizyyClient-Mod.jar"
       }
-    ]
+    ],
+    "nsis": {
+      "artifactName": "SquizyyClient-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "SquizyyClient",
+      "runAfterFinish": true
+    }
   }
 }

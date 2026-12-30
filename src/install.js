@@ -148,4 +148,4 @@ async function install({ mcDir, bundledJar, iconFile, mods = {}, ram = 4, fetchI
   return { gameDir, version: VERSION_ID, files };
 }
 
-module.exports = { install, VERSION_ID };
+module.exports = { install, installMods, createDownloader, writeSafe, exists, hash, GAME, LOADER, VERSION_ID };
